@@ -13,6 +13,14 @@ The Python bindings provide access to the full NIXL API including:
 - **QueryMem API**: Query memory/storage information and accessibility
 - **Backend Management**: Create and configure different backends (UCX, GDS, etc.)
 
+### Memory Registration and Locking
+
+When using `register_memory()`, NIXL pins (mlocks) the memory pages to prevent them from being swapped out by the operating system. This is essential for RDMA and GPU Direct operations to ensure the memory remains at a fixed physical address.
+
+When `deregister_memory()` is called, NIXL unpins (munlocks) the memory pages, allowing them to be swapped out if needed. It is important to properly deregister memory to avoid exhausting the system's pinned memory limit.
+
+**Note**: The exact behavior may vary depending on the backend being used. The default UCX backend uses `ucp_mem_map` for registration (which pins memory) and `ucp_mem_unmap` for deregistration (which unpins memory).
+
 ## Installation
 
 ### From PyPI

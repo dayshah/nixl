@@ -365,6 +365,10 @@ class nixl_agent:
     """
     @brief Register memory regions, optionally with specified backends.
 
+    Memory registration pins (mlocks) the memory pages to prevent them from being swapped out,
+    which is essential for RDMA and GPU Direct operations. The pages will remain locked until
+    deregister_memory is called.
+
     @param reg_list List of either memory regions, tensors, or nixlRegDList to register.
     @param mem_type Optional memory type, necessary if specifying a list of memory regions.
     @param backends Optional list of backend names for registration, otherwise NIXL will try to
@@ -389,6 +393,10 @@ class nixl_agent:
 
     """
     @brief Deregister memory regions from the specified backends.
+
+    This function unpins (munlocks) the memory pages that were previously locked by register_memory,
+    allowing them to be swapped out by the operating system if needed. It is important to call this
+    function to release pinned memory resources when they are no longer needed.
 
     @param dereg_list nixlRegDList of memory to deregister, received from register_memory or get_reg_descs.
     @param backends Optional list of backend names for deregistration, otherwise NIXL will deregister
